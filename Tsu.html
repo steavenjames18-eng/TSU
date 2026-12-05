@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TSU Student Dictionary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F7;--surface:#FFFFFF;--ink:#14213D;--muted:#4F5D75;--line:#CBD5E3;
+  --accent:#FCA311;--accent-ink:#14213D;--hero:#14213D;--hero-ink:#FFFFFF;--tag:#E3EAF4;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0D1526;--surface:#16213A;--ink:#EAF0FA;--muted:#9FB0CC;--line:#2A3957;--accent:#FCA311;--accent-ink:#14213D;--hero:#0A1020;--hero-ink:#FFFFFF;--tag:#22314F}
+}
+:root[data-theme="dark"]{--bg:#0D1526;--surface:#16213A;--ink:#EAF0FA;--muted:#9FB0CC;--line:#2A3957;--accent:#FCA311;--accent-ink:#14213D;--hero:#0A1020;--hero-ink:#FFFFFF;--tag:#22314F}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.6}
+h1,h2,h3,.sans{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+.hero{background:var(--hero);color:var(--hero-ink);padding:44px 20px 36px}
+.wrap{max-width:860px;margin:0 auto}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 10px;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0 0 22px;max-width:56ch;color:#C9D4E8}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;font:inherit;font-size:1.05rem;padding:14px 16px;border:3px solid var(--accent);border-radius:6px;background:#fff;color:#14213D}
+.search input:focus{outline:3px solid #fff;outline-offset:2px}
+.search button{font:600 .95rem "Bricolage Grotesque",sans-serif;padding:0 16px;border:0;border-radius:6px;background:transparent;color:#fff;border:2px solid #5C6C8F;cursor:pointer}
+.search button:focus-visible,.chip:focus-visible,.letters button:focus-visible,#theme:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wod{margin-top:22px;border-left:5px solid var(--accent);padding:4px 0 4px 14px}
+.wod b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem}
+.wod small{display:block;color:#9FB0CC;font-family:"Bricolage Grotesque",sans-serif}
+.wod span{color:#DCE4F3}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;max-width:860px;margin:0 auto}
+.chip{flex:none;font:600 .9rem "Bricolage Grotesque",sans-serif;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.letters{display:flex;flex-wrap:wrap;gap:4px;margin:14px auto 0;max-width:860px;padding:0 20px}
+.letters button{font:700 .85rem "Bricolage Grotesque",sans-serif;width:30px;height:30px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.letters button:disabled{opacity:.3;cursor:default}
+main{padding:10px 20px 40px}
+.count{color:var(--muted);font-family:"Bricolage Grotesque",sans-serif;font-size:.95rem;margin:14px 0 4px}
+.group h2{font-size:2.2rem;margin:26px 0 0;color:var(--accent);-webkit-text-stroke:0;font-weight:800;line-height:1}
+.entry{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ink);padding:14px 18px;margin-top:10px;border-radius:4px}
+.entry h3{margin:0;font-size:1.3rem;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.entry h3 i{font-family:"Source Serif 4",serif;font-weight:400;color:var(--muted);font-size:.95rem}
+.entry p{margin:6px 0 0;max-width:68ch}
+.entry .ex{color:var(--muted);font-style:italic}
+.tag{display:inline-block;margin-top:10px;font:600 .8rem "Bricolage Grotesque",sans-serif;padding:3px 10px;border-radius:999px;background:var(--tag);color:var(--ink)}
+mark{background:var(--accent);color:var(--accent-ink);padding:0 2px;border-radius:2px}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+.hero .jump{display:inline-block;margin-top:16px;color:#fff;font:600 .95rem "Bricolage Grotesque",sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.campuses{padding:34px 20px 20px;border-top:1px solid var(--line)}
+.campuses h2.sec{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+.campuses .lead{margin:0 0 6px;color:var(--muted);max-width:62ch}
+.campus{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px;padding:16px 20px 18px;margin-top:16px}
+.campus h3{margin:0;font-size:1.4rem}
+.campus dl{display:grid;grid-template-columns:110px 1fr;gap:8px 16px;margin:12px 0 0}
+.campus dt{font:700 .95rem "Bricolage Grotesque",sans-serif}
+.campus dd{margin:0;max-width:66ch}
+.campus ul{margin:0;padding-left:18px}
+.campus li{margin-bottom:4px}
+.campus a{color:var(--ink);font:600 .92rem "Bricolage Grotesque",sans-serif;text-decoration-color:var(--accent);text-underline-offset:4px;text-decoration-thickness:2px}
+.campus a:focus-visible,.hero .jump:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.campus .map{display:inline-block;margin-top:14px}
+@media (max-width:540px){.campus dl{grid-template-columns:1fr;gap:2px}.campus dd{margin-bottom:8px}}
+footer{border-top:1px solid var(--line);padding:22px 20px 34px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+#theme{font:600 .85rem "Bricolage Grotesque",sans-serif;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>TSU Student Dictionary</h1>
+    <p>Plain-language meanings for the words you meet in enrollment, class, research, and campus life at Tarlac State University.</p>
+    <div class="search" role="search">
+      <input id="q" type="search" placeholder="Search a word, e.g. INC, GWA, thesis" aria-label="Search the dictionary" autocomplete="off">
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <div class="wod" id="wod"></div>
+    <a class="jump" href="#campuses">Campuses and libraries</a>
+  </div>
+</header>
+
+<div class="bar"><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div>
+<nav class="letters" id="letters" aria-label="Jump to letter"></nav>
+
+<main>
+  <div class="wrap">
+    <div class="count" id="count" aria-live="polite"></div>
+    <div id="list"></div>
+  </div>
+</main>
+
+<section class="campuses" id="campuses">
+  <div class="wrap">
+    <h2 class="sec">Campuses and libraries</h2>
+    <p class="lead">TSU has three campuses in Tarlac City. Distances are approximate and measured from the Main Campus.</p>
+
+    <article class="campus">
+      <h3>Main Campus</h3>
+      <dl>
+        <dt>Where</dt><dd>Romulo Boulevard, San Vicente, Tarlac City, near Bulwagang Kanlahi (formerly Diwa ng Tarlak). It is the smallest campus, at 1.2 hectares.</dd>
+        <dt>Colleges</dt><dd>Arts and Social Sciences, Business and Accountancy, Engineering and Technology, Law, Public Administration.</dd>
+        <dt>Getting there</dt><dd>Most public utility vehicles in Tarlac pass by the campus along Romulo Boulevard, so it is the easiest campus to reach by public transport.</dd>
+        <dt>Libraries</dt><dd><ul>
+          <li><b>Main Campus Library:</b> 3rd floor, College of Business and Accountancy building.</li>
+          <li><b>College of Engineering Library:</b> ground floor, Engineering Building.</li>
+          <li><b>School of Law Library:</b> 2nd floor, TSU Gymnasium.</li>
+        </ul></dd>
+      </dl>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tarlac+State+University+Main+Campus+Tarlac+City" target="_blank" rel="noopener">Open Main Campus in Maps</a>
+    </article>
+
+    <article class="campus">
+      <h3>Lucinda Campus</h3>
+      <dl>
+        <dt>Where</dt><dd>Barangay Binauganan, Tarlac City, about 3 km from the Main Campus.</dd>
+        <dt>Colleges</dt><dd>Criminal Justice Education, Teacher Education, Science.</dd>
+        <dt>Getting there</dt><dd>Regular public transport is limited around this campus, so the university runs authorized shuttles with a fixed fare. Ask the Student Affairs office for the current schedule and rate.</dd>
+        <dt>Library</dt><dd><b>Hon. Jose V. Yap Library:</b> a three-storey building on the Lucinda Campus. The Audio Visual Room, Archives, Accreditation Room, and Student Lounge are on its 3rd floor.</dd>
+      </dl>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tarlac+State+University+Lucinda+Campus+Binauganan+Tarlac+City" target="_blank" rel="noopener">Open Lucinda Campus in Maps</a>
+    </article>
+
+    <article class="campus">
+      <h3>San Isidro Campus</h3>
+      <dl>
+        <dt>Where</dt><dd>Barangay San Isidro, Tarlac City, on an eight-hectare property about 1 to 2 km from the Main Campus (sources differ).</dd>
+        <dt>Colleges</dt><dd>Architecture and Fine Arts, Computer Studies.</dd>
+        <dt>Getting there</dt><dd>The university also provides authorized shuttles for San Isidro students. Ask the Student Affairs office for the current schedule and rate.</dd>
+        <dt>Library</dt><dd><b>San Isidro Campus Library:</b> on the San Isidro Campus. Its collection includes materials for the Computer Studies programs.</dd>
+      </dl>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tarlac+State+University+San+Isidro+Campus+Tarlac+City" target="_blank" rel="noopener">Open San Isidro Campus in Maps</a>
+    </article>
+
+    <p class="lead" style="margin-top:18px">Library hours, borrowing rules, and book reservations can change. For reservations or scanned pages, message the Tarlac State University Library Facebook page (facebook.com/TarlacLibrary).</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>These are general meanings. Rules and deadlines differ by college, so confirm details with the Registrar’s Office or your department.</span>
+    <button id="theme" type="button">Switch theme</button>
+  </div>
+</footer>
+
+<script>
+var T=[
+["Abstract","noun","Research","A short summary of a paper or thesis (usually 150–250 words) covering the problem, method, results, and conclusion.","Write the abstract last, after your results are final."],
+["Add/Drop","noun","Enrollment","The period when you may add subjects to your load or withdraw from ones you no longer want, without a failing mark.","I used add/drop to swap a 7 AM class for an afternoon section."],
+["Adviser","noun","Academics","The faculty member who guides your subject choices, or your thesis or capstone work.","Ask your adviser to sign the enrollment form."],
+["All-nighter","noun","Slang","Staying awake all night to study or finish a requirement.","I pulled an all-nighter for the plates due at 8 AM."],
+["Bagsak","adjective","Slang","Filipino slang for failing a quiz, exam, or subject.","Bagsak ako sa quiz, so I’m studying harder for the midterm."],
+["Bibliography","noun","Research","A list of every source you read or used for a paper, formatted in the style your department requires.","The bibliography follows APA 7th edition."],
+["Capstone","noun","Academics","A final project that applies what you learned across your program, often done in a group.","Our capstone is a mobile app for barangay records."],
+["Citation","noun","Research","A note in your text that credits the source of an idea, quote, or data.","Every statistic in your paper needs a citation."],
+["Clearance","noun","Enrollment","Proof that you have no unsettled obligations (such as unreturned library books or unpaid fees), usually needed before exams or graduation.","I can’t get my grades until my clearance is complete."],
+["Consultation hours","noun","Academics","Scheduled times when a professor is available to answer questions outside class.","Visit during consultation hours instead of emailing at midnight."],
+["Cramming","noun","Slang","Trying to learn a lot in a very short time right before a test. It usually works worse than spaced study.","Cramming the night before left me blank during the exam."],
+["Cross-enrollee","noun","Enrollment","A student who takes a subject at another school with their own school’s permission, then transfers the credit.","As a cross-enrollee, I took Physics 2 during the summer."],
+["Cum laude","adjective","Grades","Latin for “with honor.” A Latin honor given at graduation to students who meet the school’s required grade average.","She graduated cum laude."],
+["Curriculum","noun","Enrollment","The official list of subjects and units you must complete to earn your degree.","Check your curriculum before choosing electives."],
+["Dean’s Lister","noun","Grades","A student recognized for high grades in a term, based on the college’s required average and load.","He made the Dean’s List two semesters in a row."],
+["Defense","noun","Research","The oral presentation where you explain your thesis or capstone and answer the panel’s questions.","Our proposal defense is next Friday."],
+["Elective","noun","Enrollment","A subject you choose from a list of options instead of one that is required for everyone.","I took Creative Writing as my free elective."],
+["Excuse letter","noun","Academics","A signed letter explaining why you were absent, often with proof such as a medical certificate.","Submit your excuse letter within the allowed days."],
+["Finals","noun","Grades","The last major exams of the term, usually covering the whole course.","Finals week starts Monday."],
+["GE (General Education)","noun","Academics","Core subjects that every student takes whatever their program, like Math, Science, and Communication.","Most freshmen take GE subjects first."],
+["GWA","noun","Grades","General Weighted Average: your grades multiplied by each subject’s units, added up, then divided by total units. Lower numbers are better in the 1.0–5.0 scale.","A GWA of 1.5 usually qualifies for honors."],
+["INC","noun","Grades","Incomplete. A temporary mark given when a requirement is missing. It must be completed before the school’s deadline or it may become a failing grade.","I got an INC because I haven’t passed my final project."],
+["Laboratory","noun","Academics","A class session where you practice or test what you learned in lecture using equipment or computers.","Bring your lab gown to every laboratory session."],
+["Lecture","noun","Academics","A class where the professor teaches concepts, usually with little hands-on work.","The lecture covers the theory; the lab applies it."],
+["Literature review","noun","Research","A summary and comparison of earlier studies on your topic, showing what is already known and what is missing.","Chapter 2 of our thesis is the literature review."],
+["Load","noun","Enrollment","The total number of units you are enrolled in for a term.","My regular load is 21 units."],
+["Major","noun","Enrollment","The main field of study of your degree, like Information Technology or Secondary Education.","What’s your major?"],
+["On-the-Job Training (OJT)","noun","Academics","Required work experience in a company or office related to your course, also called practicum or internship.","I’ll do my OJT at a local bank."],
+["Orientation","noun","Campus Life","A session for new students that explains rules, services, offices, and how to get around campus.","Freshman orientation introduced us to the library and clinic."],
+["Org","noun","Campus Life","Short for student organization. A group of students with a shared interest, course, or advocacy.","I joined the programming org to meet seniors."],
+["Overload","noun","Enrollment","Enrolling in more units than the regular load, which usually needs approval.","I need dean approval for a 3-unit overload."],
+["Panel","noun","Research","The group of faculty who evaluate your thesis or capstone during a defense.","The panel suggested adding a pilot test."],
+["Peer review","noun","Research","Evaluation of a study by other experts before it is accepted for publication.","Prefer peer-reviewed journals for your sources."],
+["Plagiarism","noun","Research","Using someone else’s words or ideas without credit. It is a serious academic offense.","Paraphrasing without citing is still plagiarism."],
+["Prerequisite","noun","Enrollment","A subject you must pass before you can take a more advanced one.","Calculus 1 is the prerequisite of Calculus 2."],
+["Recitation","noun","Academics","When a student is called to answer questions or explain a topic aloud in class.","Recitation counts for 10% of our grade."],
+["Registrar","noun","Enrollment","The office that keeps official student records, handles enrollment, and releases transcripts and certifications.","Request your TOR at the Registrar’s Office."],
+["Removal exam","noun","Grades","A make-up exam that may allow you to replace a conditional or failing mark, if your school allows it.","Ask your professor if a removal exam is available."],
+["Residency","noun","Enrollment","The minimum time you must study at the school to qualify for graduation.","Transferees must meet the residency requirement."],
+["Rubric","noun","Grades","A scoring guide that lists the criteria and points for a paper, project, or presentation.","Read the rubric before you start the project."],
+["Scholarship","noun","Campus Life","Financial support for your studies, based on grades, need, or other criteria, often with conditions to keep it.","She kept her scholarship by maintaining a 2.0 GWA."],
+["Section","noun","Enrollment","A specific group, schedule, and room for the same subject.","Section B meets Tuesday and Thursday."],
+["Student ID","noun","Campus Life","Your school identification card, used to enter campus, borrow books, and prove enrollment.","Always carry your student ID."],
+["Syllabus","noun","Academics","A document from your professor listing the course topics, schedule, requirements, and grading system.","Check the syllabus for the quiz dates."],
+["Terror (prof)","noun","Slang","A student’s word for a strict professor known for hard exams or high standards.","Terror man siya, but I learned a lot."],
+["Thesis","noun","Research","A long research paper that presents your original study and findings, often required to graduate.","Our thesis tests a low-cost water filter."],
+["Transcript of Records (TOR)","noun","Enrollment","The official record of all your subjects, units, and grades, issued by the Registrar.","Employers may ask for your TOR."],
+["Unit","noun","Enrollment","The credit value of a subject, based on class hours per week.","A 3-unit subject usually meets three hours weekly."]
+];
+var CATS=["All","Enrollment","Grades","Academics","Research","Campus Life","Slang"];
+T.sort(function(a,b){return a[0].replace(/[^A-Za-z]/g,"").localeCompare(b[0].replace(/[^A-Za-z]/g,""))});
+var cat="All",q="",$=function(i){return document.getElementById(i)};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hl(s){if(!q)return esc(s);var r=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig");return esc(s).replace(r,"<mark>$1</mark>")}
+function letterOf(t){return t[0].replace(/[^A-Za-z]/g,"").charAt(0).toUpperCase()}
+function match(t){
+  if(cat!=="All"&&t[2]!==cat)return false;
+  if(!q)return true;var s=q.toLowerCase();
+  return (t[0]+" "+t[3]+" "+t[4]).toLowerCase().indexOf(s)>-1;
+}
+function render(){
+  var rows=T.filter(match),out="",last="",have={};
+  rows.forEach(function(t){
+    var L=letterOf(t);have[L]=1;
+    if(L!==last){if(last)out+="</section>";out+='<section class="group" id="L-'+L+'"><h2 aria-hidden="true">'+L+'</h2>';last=L}
+    out+='<article class="entry"><h3>'+hl(t[0])+' <i>'+t[1]+'</i></h3><p>'+hl(t[3])+'</p><p class="ex">“'+hl(t[4])+'”</p><span class="tag">'+t[2]+'</span></article>';
+  });
+  if(last)out+="</section>";
+  $("list").innerHTML=out||'<div class="empty"><b class="sans">No match found.</b><br>Try a shorter word, or choose “All” categories.</div>';
+  $("count").textContent=rows.length+(rows.length===1?" entry":" entries");
+  var ls="";"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(L){ls+='<button type="button" data-l="'+L+'"'+(have[L]?"":" disabled")+' aria-label="Jump to '+L+'">'+L+'</button>'});
+  $("letters").innerHTML=ls;
+}
+$("chips").innerHTML=CATS.map(function(c){return '<button type="button" class="chip" aria-pressed="'+(c==="All")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+$("chips").addEventListener("click",function(e){
+  var b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x===b)});render();
+});
+$("letters").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b||b.disabled)return;
+  var el=$("L-"+b.dataset.l);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+});
+$("q").addEventListener("input",function(){q=this.value.trim();render()});
+$("clear").addEventListener("click",function(){$("q").value="";q="";cat="All";
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",x.dataset.c==="All")});render();$("q").focus()});
+var d=new Date(),w=T[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%T.length];
+$("wod").innerHTML='<small>Word of the day</small><b>'+esc(w[0])+'</b> <span>— '+esc(w[3])+'</span>';
+$("theme").addEventListener("click",function(){
+  var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme=dark?"light":"dark";
+});
+render();
+</script>
+</body>
+</html>
